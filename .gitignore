@@ -1,0 +1,19 @@
+# SQL Server / SSMS
+*.mdf
+*.ldf
+*.ndf
+*.suo
+*.user
+.vs/
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+desktop.ini
+~$*
+
+# Temporales
+*.tmp
+*.log

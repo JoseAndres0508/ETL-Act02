@@ -1,0 +1,9 @@
+# Normaliza finales de línea; los scripts SQL se guardan con LF en el repo
+* text=auto
+*.sql text eol=lf
+*.md text eol=lf
+*.bak binary
+*.xlsx binary
+*.docx binary
+*.pdf binary
+*.png binary
