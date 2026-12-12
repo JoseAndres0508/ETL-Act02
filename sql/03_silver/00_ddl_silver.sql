@@ -7,6 +7,8 @@
 -- Notas       : Re-ejecutable: crea solo las tablas que no existen (si cambia una
 --   columna hay que borrar la tabla antes). Las tablas van en el orden de carga
 --   por las llaves foráneas. Los tipos siguen los de BFN_Operacional.
+--   Los textos tienen al menos el mismo largo que en bronze.* (00_ddl_bronze.sql)
+--   para que Silver nunca falle por truncamiento.
 -- =============================================================================
 USE BFN_Medallion;
 GO
@@ -16,7 +18,7 @@ CREATE TABLE silver.Moneda
 (
     IdMoneda           INT            NOT NULL,
     CodigoISO          NCHAR(3)       NOT NULL,
-    Nombre             NVARCHAR(40)   NOT NULL,
+    Nombre             NVARCHAR(50)   NOT NULL,
     EsBase             BIT            NOT NULL,
     IdEjecucion        INT            NOT NULL,
     FechaActualizacion DATETIME2(0)   NOT NULL CONSTRAINT DF_silver_Moneda_Fecha DEFAULT SYSDATETIME(),
@@ -30,7 +32,7 @@ CREATE TABLE silver.TipoTransaccion
 (
     IdTipoTransaccion  INT            NOT NULL,
     Codigo             NVARCHAR(20)   NOT NULL,
-    Nombre             NVARCHAR(50)   NOT NULL,
+    Nombre             NVARCHAR(100)  NOT NULL,
     RequiereDestino    BIT            NOT NULL,
     NaturalezaOrigen   NCHAR(1)       NOT NULL,
     NaturalezaDestino  NCHAR(1)       NULL,
@@ -79,11 +81,11 @@ IF OBJECT_ID(N'silver.Cliente', N'U') IS NULL
 CREATE TABLE silver.Cliente
 (
     IdCliente          INT            NOT NULL,
-    Identificacion     NVARCHAR(20)   NOT NULL,
-    Nombre             NVARCHAR(60)   NOT NULL,
-    Apellido           NVARCHAR(60)   NULL,
-    Correo             NVARCHAR(120)  NULL,
-    Telefono           NVARCHAR(20)   NULL,
+    Identificacion     NVARCHAR(30)   NOT NULL,
+    Nombre             NVARCHAR(100)  NOT NULL,
+    Apellido           NVARCHAR(100)  NULL,
+    Correo             NVARCHAR(150)  NULL,
+    Telefono           NVARCHAR(30)   NULL,
     FechaNacimiento    DATE           NULL,
     FechaRegistro      DATETIME2(0)   NULL,
     Estado             NCHAR(1)       NULL,
@@ -98,7 +100,7 @@ IF OBJECT_ID(N'silver.Cuenta', N'U') IS NULL
 CREATE TABLE silver.Cuenta
 (
     IdCuenta           BIGINT         NOT NULL,
-    NumeroCuenta       NVARCHAR(24)   NOT NULL,
+    NumeroCuenta       NVARCHAR(30)   NOT NULL,
     IdCliente          INT            NOT NULL,
     CodigoSucursal     NVARCHAR(10)   NOT NULL,
     IdMoneda           INT            NOT NULL,
