@@ -151,18 +151,18 @@ aud.usp_IniciarEjecucion    @Proceso, @Paquete, @IdEjecucion OUTPUT
 aud.usp_FinalizarEjecucion  @IdEjecucion, @Extraidos, @Cargados, @Rechazados, @Estado, @Mensaje
 ```
 
-`Proceso` ∈ {`BRONZE`, `SILVER`, `GOLD`}; `Paquete` = nombre del procedimiento (ej. `silver.usp_CargarCliente`).
+`Proceso` ∈ {`BRONZE`, `SILVER`, `GOLD`}; `Paquete` = nombre del procedimiento (ej. `silver.usp_Silver_Cliente`).
 Nombres de marca de agua en `ctl.ControlCarga`: `BRONZE_Transaccion`, `SILVER_Cliente`, `SILVER_Transaccion`, `GOLD_DimCliente`, `GOLD_FactTransaccion`, … (uno por procedimiento incremental).
 
 ### 5.2 Plantilla obligatoria de procedimiento (todos la usan)
 
 ```sql
-CREATE OR ALTER PROCEDURE silver.usp_CargarCliente
+CREATE OR ALTER PROCEDURE silver.usp_Silver_Cliente
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     DECLARE @IdEjecucion INT, @Extraidos INT = 0, @Cargados INT = 0;
-    EXEC aud.usp_IniciarEjecucion N'SILVER', N'silver.usp_CargarCliente', @IdEjecucion OUTPUT;
+    EXEC aud.usp_IniciarEjecucion N'SILVER', N'silver.usp_Silver_Cliente', @IdEjecucion OUTPUT;
     BEGIN TRY
         BEGIN TRAN;
         DECLARE @Desde BIGINT = (SELECT UltimoValor FROM ctl.ControlCarga WHERE Proceso = N'SILVER_Cliente');
@@ -257,6 +257,8 @@ ETL-Act02/
   - Alcances: `setup`, `ctl`, `aud`, `bronze`, `silver`, `gold`, `etl`, `pruebas`, `docs`.
   - Ejemplos: `feat(bronze): agrega carga incremental de transacciones por marca de agua` · `feat(silver): valida cuentas con reglas V14, V09 y V10` · `fix(gold): corrige signo de MontoCRC en movimientos de débito` · `test(pruebas): agrega prueba de re-ejecución sin duplicados` · `docs(readme): actualiza orden de ejecución`.
 - Para revisar el trabajo de otro, se hace después del push (`git pull` y ejecutar su script); si algo falla, se avisa y quien lo escribió lo corrige con un commit `fix`.
+- **Nombres de objetos:** procedimientos `<esquema>.usp_<Capa>_<Objeto>` (ej. `bronze.usp_Bronze_Cliente`, `silver.usp_Silver_Cuenta`, `gold.usp_Gold_DimCliente`); orquestadores `etl.usp_Ejecutar<Capa>`.
+- **Nombres de archivos:** `NN_usp_<Capa>_<Objeto>.sql`. El prefijo numérico es el **orden de ejecución** dentro de la carpeta (`00_ddl_*` siempre primero). Los archivos ya existen con encabezado (responsable, tarea, reglas, marca de agua, filas esperadas); solo hay que completar el `TODO`.
 - Cada script se puede **re-ejecutar sin error** (`CREATE OR ALTER`, `IF OBJECT_ID … IS NULL`).
 - La ruta de las fuentes **no se escribe fija** en los procedimientos: se lee de `ctl.Parametro` (`RutaFuentes`); cada integrante ajusta la suya.
 
