@@ -65,7 +65,7 @@ sql/
 docs/      arquitectura, modelo dimensional, documento técnico, evidencias
 ```
 
-> Estado: la estructura y los scripts se irán agregando por fases según `REPARTO_TRABAJO.md`.
+> Estado: la estructura completa ya está creada; cada script tiene un encabezado con responsable, tarea y reglas, y se completa por fases según `REPARTO_TRABAJO.md`. Los archivos se numeran (`NN_`) en orden de ejecución.
 
 ## Requisitos
 
